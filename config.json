@@ -8,10 +8,10 @@
  "weather": {"lat": -37.8136, "lon": 144.9631, "tz": "Australia/Melbourne"},
  "blocks": {
   "head": {"on":true,"city":"Melbourne","temp":24,"rain":20,"dateFmt":"vn","bigSize":1.7,"showCity":true,"showRain":true,"fs":1,"pad":1,"line":true},
-  "usage": {"on":true,"h5":42,"wk":61,"reset":"17:30","l5":"5 giờ","lw":"Tuần","show5h":true,"showWk":true,"showReset":true,"showPct":true,"barH":1,"barStyle":"solid","showLabel":true,"label":"CLAUDE USAGE","fs":1.2,"pad":1.2,"line":true},
+  "usage": {"on":false,"h5":42,"wk":61,"reset":"17:30","l5":"5 giờ","lw":"Tuần","show5h":true,"showWk":true,"showReset":true,"showPct":true,"barH":1,"barStyle":"solid","showLabel":true,"label":"CLAUDE USAGE","fs":1.2,"pad":1.2,"line":true},
   "todo": {"on":true,"items":["Làm lab TryHackMe","Sửa CV gửi intern","Commit portfolio"],"marker":"box","lineH":1.5,"showLabel":true,"label":"TODO","fs":1,"pad":1,"line":true},
   "deadline": {"on":true,"items":[{"name":"Báo cáo SIT379","date":"2026-12-25"},{"name":"Nộp đơn intern","date":"2026-12-31"}],"count":3,"urgent":2,"showDate":false,"unit":"vn","showLabel":true,"label":"DEADLINE","fs":1,"pad":1,"line":true},
   "goal": {"on":true,"items":[{"name":"TryHackMe","cur":35,"total":100},{"name":"Homelab","cur":20,"total":100}],"barH":0.55,"barStyle":"seg","showCount":false,"showPct":true,"nameW":5.2,"showLabel":true,"label":"GOAL","fs":1,"pad":1,"line":true},
-  "status": {"on":true,"server":"ok","ci":"pass","style":"bar","showTime":true,"fs":1,"pad":1,"line":true}
+  "status": {"on":false,"server":"ok","ci":"pass","style":"bar","showTime":true,"fs":1,"pad":1,"line":true}
  }
 }
