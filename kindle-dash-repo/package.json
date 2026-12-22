@@ -1,7 +1,0 @@
-{
- "name": "kindle-dashboard",
- "private": true,
- "type": "module",
- "scripts": {"render": "node render/render.mjs"},
- "dependencies": {"playwright": "^1.49.0", "sharp": "^0.33.5"}
-}
