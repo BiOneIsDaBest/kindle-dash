@@ -24,6 +24,15 @@ html,body{margin:0;background:#fff}
 #screen .plain{font-size:.75em;display:flex;justify-content:space-between;gap:.5em}
 #screen .cb{display:inline-block;width:.6em;height:.6em;border:2px solid var(--fgc);margin-right:.5em}
 #screen .dl{display:flex;justify-content:space-between;gap:.5em;font-size:.9em;line-height:1.5}
+#screen .cl{display:flex;gap:.6em;font-size:.9em;line-height:1.5}
+#screen .cl b{flex:0 0 4.3em}
+#screen .cl i{flex:0 0 2.9em;font-style:normal}
+#screen .cl span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#screen .fc{display:flex;text-align:center}
+#screen .fc div{flex:1}
+#screen .fc div+div{border-left:2px solid var(--fgc)}
+#screen .fc b,#screen .fc span{display:block}
+#screen .fc span{font-size:.75em}
 #screen .stat{margin-top:auto;background:var(--fgc);color:var(--bgc);padding:.4em .8em;display:flex;justify-content:space-between;font-size:.72em;gap:.5em}
 
 </style></head><body><div id="screen"></div>
@@ -44,6 +53,18 @@ function days(s){
  if(m.length<3||m.some(isNaN))return null;
  const t=new Date();t.setHours(0,0,0,0);
  return Math.round((new Date(m[0],m[1]-1,m[2])-t)/864e5);
+}
+// Lịch: date là yyyy-mm-dd, hoặc T2..T7 / CN cho việc lặp hằng tuần
+function calDays(s){
+ const m=/^(?:T([2-7])|CN)$/.exec(String(s).trim().toUpperCase());
+ if(!m)return days(s);
+ return ((m[1]?+m[1]-1:0)-new Date().getDay()+7)%7;
+}
+function dayName(n,abbr){
+ if(n===0)return 'Hôm nay';
+ if(n===1&&!abbr)return 'Mai';
+ const d=new Date();d.setDate(d.getDate()+n);
+ return WD[d.getDay()];
 }
 function bar(v,b){
  const p=pct(v),h='height:'+(+b.barH||.55)+'em';
@@ -76,8 +97,8 @@ function secHTML(id){
   let r='';
   if(b.show5h)r+=prow(b.l5,b.h5,b,'font-weight:700');
   if(b.showWk)r+=prow(b.lw,b.wk,b,'font-weight:700');
-  if(b.showReset)r+='<div class="sm">Reset lúc '+esc(b.reset)+'</div>';
-  return wrap(b,lab(b)+(r||'<div class="sm">—</div>'));
+  const rs=b.showReset?'<div class="sm">Reset lúc '+esc(b.reset)+'</div>':'';
+  return wrap(b,'<div class="row">'+(lab(b)||'<span></span>')+rs+'</div>'+(r||'<div class="sm">—</div>'));
  }
  if(id==='todo'){
   const it=b.items.filter(x=>String(x).trim());
@@ -102,6 +123,16 @@ function secHTML(id){
    return prow(x.name,p,b,'min-width:'+(+b.nameW||5.2)+'em',r.join(' · '));
   }).join(''));
  }
+ if(id==='cal'){
+  const it=b.items.filter(x=>x&&String(x.name||'').trim()).map(x=>({n:x.name,t:String(x.time||''),d:calDays(x.date)}))
+   .filter(x=>x.d!==null&&x.d>=0&&x.d<(num(b.range)||7))
+   .sort((p,q)=>p.d-q.d||p.t.padStart(5,'0').localeCompare(q.t.padStart(5,'0'))).slice(0,Math.max(1,num(b.count)||4));
+  return wrap(b,lab(b)+(it.length?it.map(x=>'<div class="cl"><b>'+dayName(x.d)+'</b><i>'+esc(x.t)+'</i><span>'+esc(x.n)+'</span></div>').join(''):'<div class="it">Không có lịch</div>'));
+ }
+ if(id==='fc'){
+  const it=(b.items||[]).slice(0,3);
+  return wrap(b,lab(b)+(it.length?'<div class="fc">'+it.map((x,i)=>'<div><b>'+dayName(i+1)+'</b><b>'+num(x.max)+'° / '+num(x.min)+'°</b><span>'+esc(x.text)+', mưa '+pct(x.rain)+'%</span></div>').join('')+'</div>':'<div class="it">Chưa có dữ liệu</div>'),' full');
+ }
  if(id==='status'){
   const n=new Date(),a=[];
   if(b.server!=='off')a.push('Server: '+(b.server==='ok'?'OK':'LỖI'));
@@ -123,6 +154,11 @@ function secHTML(id){
  sc.style.setProperty('--k',cfg.size);
  const on=cfg.order.filter(id=>cfg.blocks[id].on);
  sc.innerHTML=on.map(secHTML).join('');
+ // Tự co giãn chữ cho vừa màn hình (tắt bằng "autofit": false trong config.json)
+ if(cfg.autofit!==false){
+  const base=+cfg.size||1;
+  for(let m=1.2;m>=0.6;m-=0.02){sc.style.setProperty('--k',(base*m).toFixed(3));if(sc.scrollHeight<=H)break}
+ }
  document.body.dataset.ready='1';
 })();
 </script></body></html>
