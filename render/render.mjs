@@ -32,6 +32,8 @@ if (process.env.SHEET_URL) {
     if (Array.isArray(d.todo)) cfg.blocks.todo.items = d.todo;
     if (Array.isArray(d.deadline)) cfg.blocks.deadline.items = d.deadline;
     if (Array.isArray(d.goal)) cfg.blocks.goal.items = d.goal;
+    if (Array.isArray(d.cal) && cfg.blocks.cal) cfg.blocks.cal.items = d.cal;
+    if (d.usage && cfg.blocks.usage) Object.assign(cfg.blocks.usage, d.usage, { label: 'CLAUDE USAGE', showReset: !!d.usage.reset });
     console.log('Sheet: OK');
   } catch (e) { console.warn('Sheet: bỏ qua,', e.message); }
 }
@@ -40,10 +42,15 @@ if (process.env.SHEET_URL) {
 try {
   const w = cfg.weather || {};
   const u = 'https://api.open-meteo.com/v1/forecast?latitude=' + w.lat + '&longitude=' + w.lon +
-    '&current=temperature_2m&daily=precipitation_probability_max&forecast_days=1&timezone=' + encodeURIComponent(tz);
+    '&current=temperature_2m&daily=precipitation_probability_max,temperature_2m_max,temperature_2m_min,weather_code&forecast_days=4&timezone=' + encodeURIComponent(tz);
   const d = await getJson(u);
   cfg.blocks.head.temp = Math.round(d.current.temperature_2m);
   cfg.blocks.head.rain = Math.round(d.daily.precipitation_probability_max[0] ?? 0);
+  const D = d.daily, txt = c => c >= 95 ? 'Dông' : c >= 85 && c <= 86 ? 'Tuyết' : c >= 80 ? 'Mưa rào' : c >= 71 ? 'Tuyết' : c >= 51 ? 'Mưa' : c >= 45 ? 'Sương mù' : c >= 2 ? 'Mây' : 'Nắng';
+  if (cfg.blocks.fc) cfg.blocks.fc.items = [1, 2, 3].map(i => ({
+    max: D.temperature_2m_max[i], min: D.temperature_2m_min[i],
+    rain: D.precipitation_probability_max[i] ?? 0, text: txt(D.weather_code[i]),
+  }));
   console.log('Weather: OK');
 } catch (e) { console.warn('Weather: bỏ qua,', e.message); }
 
